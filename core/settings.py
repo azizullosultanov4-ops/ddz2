@@ -42,8 +42,7 @@ INSTALLED_APPS = [
     "rest_framework",
 
     #app
-    'app.product', 
-    'app.settings',
+    "app.product",
 ]
 
 MIDDLEWARE = [

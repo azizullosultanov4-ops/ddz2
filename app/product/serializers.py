@@ -13,9 +13,13 @@ class TypesSerilaizers(serializers.ModelSerializer):
         fields = ['id', 'title', 'description', 'category', 'crated_at']
 
 class ProductImageSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
     class Meta:
         model = ProductImage
         fields = ['id', 'image', 'product']
+
+    def get_image(self, obj):
+        request = self
 
 class ProductSerializer(serializers.ModelSerializer):
     first_image = serializers.SerializerMethodField()
@@ -35,3 +39,30 @@ class ProductSerializer(serializers.ModelSerializer):
             url = fierts_img.image.url
             return request.build_absolute_uri(url) if request else url
         return None
+
+class ProductCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = [
+            'title', 'description', 'types_product',
+             'category','price', 'uuid', 'is_active'
+        ]
+
+    def validate_price(self, value : str):
+        try:
+            num = float(value.replace(",", "."))
+        except ValueError:
+            raise serializers.ValidationError("price должен быть числом (1,996 1.99)")
+        
+        if num <= 0:
+            raise serializers.ValidationError("price должен быть больше 0")
+        return value
+    def validate(self, attrs):
+        category = attrs.get("category") or getattr(self.instance, "category", None)
+        types_product = attrs.get("types_product") or  getattr(self.instance, "types_product", None)
+
+        if category and types_product and types_product.categoty_is != category.id:
+            raise serializers.ValidationError({
+                "types_product" : "Этот тип не принадлежит выбранной категории !"
+            })
+        return attrs 

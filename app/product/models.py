@@ -8,7 +8,7 @@ class Category(models.Model):
     )
     image = models.ImageField(
         upload_to="category",
-        verbose_name='ФОто'
+        verbose_name='Фото'
     )
     crated_at = models.DateTimeField(
         auto_now_add=True
